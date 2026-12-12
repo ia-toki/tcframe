@@ -1,43 +1,24 @@
-cmake_minimum_required(VERSION 2.6)
-project(tcframe)
+cmake_minimum_required(VERSION 3.16...4.0)
+project(tcframe CXX)
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 --coverage")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Git REQUIRED)
-find_package(Threads REQUIRED)
+enable_testing()
 
-include(ExternalProject)
+include(FetchContent)
 
-ExternalProject_Add(googletest
+FetchContent_Declare(googletest
         GIT_REPOSITORY https://github.com/google/googletest.git
-        GIT_TAG release-1.8.0
-        PREFIX ${CMAKE_CURRENT_BINARY_DIR}/googletest
-        CMAKE_ARGS ${CMAKE_ARGS} -DBUILD_GTEST=ON -DBUILD_GMOCK=ON -DCMAKE_CXX_FLAGS=${CMAKE_CXX_FLAGS} -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
-        INSTALL_COMMAND ""
+        GIT_TAG v1.17.0
 )
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
 
-ExternalProject_Get_Property(googletest source_dir binary_dir)
-
-add_library(gtest IMPORTED STATIC GLOBAL)
-add_library(gmock IMPORTED STATIC GLOBAL)
-
-set_target_properties(
-        gtest PROPERTIES
-        "IMPORTED_LOCATION" "${binary_dir}/googlemock/gtest/libgtest.a"
-        "IMPORTED_LINK_INTERFACE_LIBRARIES" "${CMAKE_THREAD_LIBS_INIT}"
-)
-set_target_properties(
-        gmock PROPERTIES
-        "IMPORTED_LOCATION" "${binary_dir}/googlemock/libgmock_main.a"
-        "IMPORTED_LINK_INTERFACE_LIBRARIES" "${CMAKE_THREAD_LIBS_INIT}"
-)
-
-add_dependencies(gtest googletest)
-add_dependencies(gmock googletest)
-
-include_directories("${source_dir}/googletest/include")
-include_directories("${source_dir}/googlemock/include")
+# Added after googletest so that only tcframe itself is instrumented.
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} --coverage")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
 
 include_directories(include)
 
@@ -265,10 +246,7 @@ set(TEST_UNIT
 add_executable(test_unit ${INCLUDE} ${TEST_UNIT})
 
 target_link_libraries(test_unit
-        gtest
-        gmock
-        ${CMAKE_THREAD_LIBS_INIT}
-        gcov
+        gmock_main
 )
 
 set(TEST_INTEGRATION
@@ -281,10 +259,7 @@ set(TEST_INTEGRATION
 add_executable(test_integration ${INCLUDE} ${TEST_INTEGRATION})
 
 target_link_libraries(test_integration
-        gtest
-        gmock
-        ${CMAKE_THREAD_LIBS_INIT}
-        gcov
+        gmock_main
 )
 
 add_custom_command(
@@ -302,10 +277,7 @@ set(TEST_ETE
 add_executable(test_ete ${TEST_ETE})
 
 target_link_libraries(test_ete
-        gtest
-        gmock
-        ${CMAKE_THREAD_LIBS_INIT}
-        gcov
+        gmock_main
 )
 
 add_custom_command(
@@ -316,3 +288,8 @@ add_custom_command(
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/scripts $<TARGET_FILE_DIR:test_ete>/tcframe/scripts
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/test/ete/resources $<TARGET_FILE_DIR:test_ete>/test-ete
 )
+
+# The tests refer to their resources relative to the build directory.
+foreach(test_target test_unit test_integration test_ete)
+    add_test(NAME ${test_target} COMMAND ${test_target} WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+endforeach()

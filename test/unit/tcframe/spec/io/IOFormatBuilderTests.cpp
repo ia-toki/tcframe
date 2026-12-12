@@ -2,11 +2,12 @@
 
 #include "tcframe/spec/io/IOFormat.hpp"
 
-using ::testing::A;
 using ::testing::ElementsAre;
+using ::testing::NotNull;
 using ::testing::SizeIs;
 using ::testing::StrEq;
 using ::testing::Test;
+using ::testing::WhenDynamicCastTo;
 
 namespace tcframe {
 
@@ -62,20 +63,20 @@ TEST_F(IOFormatBuilderTests, Building_Successful) {
     IOFormat ioFormat = builder.build();
 
     EXPECT_THAT(ioFormat.inputFormat(), ElementsAre(
-            A<LineIOSegment*>(),
-            A<RawLineIOSegment*>(),
-            A<LinesIOSegment*>(),
-            A<GridIOSegment*>()));
+            WhenDynamicCastTo<LineIOSegment*>(NotNull()),
+            WhenDynamicCastTo<RawLineIOSegment*>(NotNull()),
+            WhenDynamicCastTo<LinesIOSegment*>(NotNull()),
+            WhenDynamicCastTo<GridIOSegment*>(NotNull())));
 
     ASSERT_THAT(ioFormat.outputFormats(), SizeIs(2));
 
     EXPECT_THAT(ioFormat.outputFormats()[0], ElementsAre(
-            A<GridIOSegment*>(),
-            A<LinesIOSegment*>()));
+            WhenDynamicCastTo<GridIOSegment*>(NotNull()),
+            WhenDynamicCastTo<LinesIOSegment*>(NotNull())));
 
     EXPECT_THAT(ioFormat.outputFormats()[1], ElementsAre(
-            A<RawLinesIOSegment*>(),
-            A<LineIOSegment*>()));
+            WhenDynamicCastTo<RawLinesIOSegment*>(NotNull()),
+            WhenDynamicCastTo<LineIOSegment*>(NotNull())));
 }
 
 TEST_F(IOFormatBuilderTests, Building_Failed_LinesSegmentWithoutSizeNotLast) {

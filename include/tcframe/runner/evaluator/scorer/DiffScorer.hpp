@@ -30,11 +30,25 @@ public:
                 + " || "
                 + "( "
                 + "echo 'Diff:'; "
+#ifdef __APPLE__
+                // macOS ships with BSD diff, which does not have the --*-line-format options.
+                // So, we produce the same format from the unified diff ourselves.
+                + "diff -U 1000000 " + outputFilename + " " + evaluationFilename
+                + " | awk '"
+                + "NR <= 2 { next } "
+                + "{ line = substr($0, 2) } "
+                + "/^@@/ { o = substr($2, 2) - 1; n = substr($3, 2) - 1 } "
+                + "/^ / { o++; n++; printf \" %.2d    %s\\n\", o, line } "
+                + "/^-/ { o++; printf \"(expected) [line %.2d]    %s\\n\", o, line } "
+                + "/^[+]/ { n++; printf \"(received) [line %.2d]    %s\\n\", n, line }"
+                + "'"
+#else
                 + "diff "
                 + "--unchanged-line-format=' %.2dn    %L' "
                 + "--old-line-format='(expected) [line %.2dn]    %L' "
                 + "--new-line-format='(received) [line %.2dn]    %L' "
                 + outputFilename + " " + evaluationFilename
+#endif
                 + " | head -n 10"
                 + " )";
 
