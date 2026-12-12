@@ -62,10 +62,13 @@ public:
             sout << "ulimit -S -t " << request.timeLimit().value() << "; ";
         }
 
-        // Note: this has no effect on OS X. No known workaround unfortunately.
+        // Note: macOS does not support limiting virtual memory; trying to do so only writes an error to stderr.
+        // No known workaround unfortunately.
+#ifndef __APPLE__
         if (request.memoryLimit()) {
             sout << "ulimit -S -v " << request.memoryLimit().value() * 1024 << "; ";
         }
+#endif
 
         sout << request.command() << "; }";
 

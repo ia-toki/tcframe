@@ -15,16 +15,10 @@ jobs:
           fetch-depth: 50
 
       - name: Build CMake project
-        run: cmake . && cmake --build .
-      
-      - name: Run unit tests
-        run: ./test_unit
-      
-      - name: Run integration tests
-        run: ./test_integration
+        run: cmake -S . -B build && cmake --build build -j4
 
-      - name: Run ete tests
-        run: ./test_ete
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
 
       - name: Upload code coverage report
         run: bash <(curl -s https://codecov.io/bash)
@@ -49,8 +43,8 @@ jobs:
       - name: Build
         run: |
           cd web
-          yarn install
-          yarn build
+          npm ci
+          npm run build
 
       - name: Install SSH key
         uses: shimataro/ssh-key-action@v2
