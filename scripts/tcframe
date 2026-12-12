@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+RELEASE_VERSION="1.8.0"
+
 print_usage() {
     echo "usage: tcframe <command>"
     echo
@@ -21,6 +23,11 @@ build() {
 }
 
 version() {
+    if [ ! -e "$TCFRAME_HOME/.git" ]; then
+        echo "$RELEASE_VERSION"
+        return
+    fi
+
     # Check if git is installed
     if ! command -v git &>/dev/null; then
         echo "Error: git is not installed or not in the PATH."
@@ -63,8 +70,10 @@ version() {
     echo "${VERSION}"
 }
 
-if [ -z "$TCFRAME_HOME" ]; then
-    echo "tcframe: error: env variable TCFRAME_HOME not set"
+TCFRAME_HOME="${TCFRAME_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
+
+if [ ! -d "$TCFRAME_HOME" ]; then
+    echo "tcframe: error: cannot access TCFRAME_HOME directory: $TCFRAME_HOME"
     exit 1
 fi
 
