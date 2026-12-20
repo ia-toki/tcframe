@@ -20,6 +20,6 @@ It is also possible to prepend the slug with some metadata string, separated by 
 
     A reference solution and one or more alternate solutions to the problem.
 
-- **[Evaluator helper files](./styles#helper-programs)**
+- **[Evaluator helper files](./grading#helper-programs)**
 
     Optional, e.g. custom scorer and communicator.
